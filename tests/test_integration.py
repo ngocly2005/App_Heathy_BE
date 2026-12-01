@@ -210,6 +210,83 @@ def test_profile_targets_macros_and_validation(api):
     assert api.put("/api/v1/profile", json={**PROFILE,"birth_date": TODAY}).status_code == 422
 
 
+@pytest.mark.parametrize("target,goal,adjustment", [
+    (70, "lose", -500), (80, "maintain", 0), (85, "gain", 300),
+    (79.99, "lose", -500), (80.01, "gain", 300),
+])
+def test_weight_goal_recalculates_every_daily_calorie_surface(api, target, goal, adjustment):
+    profile = body(api.put("/api/v1/profile", json={**PROFILE, "weight_kg": 80}))
+    tdee = profile["tdee_kcal"]
+    body(api.post("/api/v1/food-logs", json={"food_id": 1, "grams": 150,
+        "meal_type": "lunch", "log_date": TODAY}), 201)
+    nutrition = body(api.put("/api/v1/nutrition-settings", json={"target_weight_kg": target}))
+    expected = round(tdee + adjustment, 2)
+    assert nutrition["goal"] == goal and nutrition["calorie_target"] is None
+    assert nutrition["effective_calorie_target"] == expected
+    assert nutrition["protein_g"] == round(expected * .25 / 4, 2)
+    assert nutrition["carb_g"] == round(expected * .50 / 4, 2)
+    assert nutrition["fat_g"] == round(expected * .25 / 9, 2)
+    assert body(api.get("/api/v1/profile"))["goal"] == goal
+    assert body(api.get("/api/v1/profile"))["tdee_kcal"] == tdee
+    assert body(api.get("/api/v1/nutrition-settings"))["effective_calorie_target"] == expected
+    dashboard = body(api.get("/api/v1/dashboard/daily", params={"date": TODAY}))
+    assert dashboard["calorie_target"] == expected and dashboard["calories_remaining"] == expected - 150
+    history = body(api.get("/api/v1/history/daily", params={"date": TODAY}))
+    assert history["dashboard"]["calorie_target"] == expected
+    assert history["dashboard"]["calories_remaining"] == expected - 150
+    assert body(api.get("/api/v1/dashboard/daily", headers=api.user_headers(2)))["calorie_target"] is None
+
+
+def test_custom_calories_macros_and_return_to_automatic_goal(api):
+    body(api.put("/api/v1/profile", json={**PROFILE, "weight_kg": 80}))
+    custom = {"target_weight_kg": 70, "calorie_target": 1800,
+              "protein_pct": 30, "carb_pct": 40, "fat_pct": 30}
+    saved = body(api.put("/api/v1/nutrition-settings", json=custom))
+    assert saved["effective_calorie_target"] == 1800 and saved["goal"] == "lose"
+    assert saved["protein_g"] == 135 and saved["fat_g"] == 60
+    changed = body(api.put("/api/v1/profile", json={**PROFILE, "weight_kg": 75}))
+    assert changed["goal"] == "lose"
+    assert body(api.get("/api/v1/dashboard/daily"))["calorie_target"] == 1800
+    automatic = body(api.put("/api/v1/nutrition-settings", json={**custom,
+        "target_weight_kg": 85, "calorie_target": None}))
+    assert automatic["goal"] == "gain"
+    assert automatic["effective_calorie_target"] == round(changed["tdee_kcal"] + 300, 2)
+    assert (automatic["protein_pct"], automatic["carb_pct"], automatic["fat_pct"]) == (30, 40, 30)
+
+
+def test_automatic_goal_tracks_profile_and_latest_weight_edits(api):
+    body(api.put("/api/v1/profile", json={**PROFILE, "weight_kg": 80}))
+    body(api.put("/api/v1/nutrition-settings", json={"target_weight_kg": 70}))
+    body(api.put(f"/api/v1/weight-entries/{YESTERDAY}", json={"weight_kg": 65}))
+    assert body(api.get("/api/v1/nutrition-settings"))["goal"] == "lose"
+    for current, goal, adjustment in ((70, "maintain", 0), (65, "gain", 300), (75, "lose", -500)):
+        body(api.put(f"/api/v1/weight-entries/{TODAY}", json={"weight_kg": current}))
+        profile = body(api.get("/api/v1/profile"))
+        nutrition = body(api.get("/api/v1/nutrition-settings"))
+        assert profile["goal"] == nutrition["goal"] == goal
+        assert nutrition["effective_calorie_target"] == round(profile["tdee_kcal"] + adjustment, 2)
+    assert api.delete(f"/api/v1/weight-entries/{TODAY}").status_code == 204
+    assert body(api.get("/api/v1/profile"))["goal"] == "gain"
+
+
+def test_legacy_weight_goal_is_derived_without_requiring_another_save(api):
+    from app.models import NutritionSettings
+    body(api.put("/api/v1/profile", json={**PROFILE, "weight_kg": 80}))
+    with Session(api.test_engine) as db:
+        db.add(NutritionSettings(user_id=1, target_weight_kg=70))
+        db.commit()
+    profile = body(api.get("/api/v1/profile"))
+    assert profile["goal"] == "lose"
+    assert body(api.get("/api/v1/nutrition-settings"))["effective_calorie_target"] == round(profile["tdee_kcal"] - 500, 2)
+
+
+def test_automatic_calories_respect_existing_numeric_bounds(api):
+    body(api.put("/api/v1/profile", json={**PROFILE, "height_cm": 100,
+        "weight_kg": 25, "activity_level": "sedentary"}))
+    saved = body(api.put("/api/v1/nutrition-settings", json={"target_weight_kg": 21}))
+    assert saved["effective_calorie_target"] == 500
+
+
 def test_food_diary_snapshots_and_ownership(api):
     log = body(api.post("/api/v1/food-logs", json={"food_id": 1, "grams": 150,
                     "meal_type": "lunch", "meal_time": "12:30", "log_date": YESTERDAY}), 201)

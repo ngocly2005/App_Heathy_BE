@@ -1,5 +1,19 @@
 # AppHealth backend chính
 
+## Mục tiêu calo theo cân nặng — 01/12/2026
+
+Khi `calorie_target=null`, `target_weight_kg` nhỏ hơn/bằng/lớn hơn cân nặng hiện
+tại chọn Giảm/Giữ/Tăng cân và dùng TDEE − 500 / TDEE / TDEE + 300 kcal/ngày.
+Chưa nhập cân nặng mong muốn thì dùng mục tiêu trong hồ sơ. Calo tùy chỉnh
+được ưu tiên; số gram macro dựa trên calo thực dùng. Giữ giới hạn dữ liệu
+500–10.000 kcal và các cảnh báo hiện có ở Android.
+
+`GET/PUT /nutrition-settings` trả thêm `goal` cùng `effective_calorie_target`.
+Dashboard, lịch sử, lịch và ngữ cảnh AI dùng chung phép tính; `tdee_kcal` trong
+hồ sơ vẫn là mức duy trì. Hồ sơ cũ có cân nặng mục tiêu được suy ra khi đọc,
+không cần lưu lại. Pull cả FE/BE, khởi động lại API rồi cài APK mới.
+Không thêm migration; head vẫn `20261119_0016`.
+
 FastAPI cho Android và React Admin trong repo `Heathy_Team`. Đây là bản hoàn chỉnh
 dùng trên máy giáo viên/học sinh. Bộ chia sprint cập nhật nằm ngoài repo này.
 

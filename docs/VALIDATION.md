@@ -1,5 +1,15 @@
 # Kiểm chứng backend
 
+## 2026-12-01 — Calo tự động theo cân nặng mong muốn
+
+- **71 HTTP tests đạt** trên SQLite bộ nhớ với provider giả. Thêm 9 trường hợp
+  giảm/giữ/tăng cân (kể cả chênh 0,01 kg), calo/macro tùy chỉnh và trở lại tự động,
+  cập nhật/xóa số đo mới nhất, dữ liệu mục tiêu cũ và giới hạn calo của API.
+- Đối chiếu mục tiêu và calo còn lại giữa nutrition-settings, profile, dashboard
+  và history; không đọc nhầm mục tiêu của tài khoản khác. TDEE giữ nghĩa duy trì.
+  Hai cảnh báo deprecation từ thư viện test vẫn còn.
+- Không thêm/sửa migration, không upgrade PostgreSQL và không gọi provider thật.
+
 ## 2026-11-17 — Món cá nhân, ảnh local và nhật ký tập luyện
 
 - **59 HTTP tests đạt** trên SQLite bộ nhớ. Kiểm tra CRUD món cá nhân, chặn

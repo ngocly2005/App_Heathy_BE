@@ -51,7 +51,8 @@ def meal_chat(
     if profile is None:
         raise HTTPException(status_code=409, detail="Create a health profile first")
 
-    health = build_profile_response(profile)
+    from app.settings import nutrition_goal
+    health = build_profile_response(profile, nutrition_goal(db, current_user.id))
     dashboard = daily_dashboard(current_user, db, payload.date)
     context = {
         "profile": health.model_dump(include={

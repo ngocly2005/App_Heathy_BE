@@ -5,10 +5,19 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 
 from app.dependencies import CurrentUser, DbSession
-from app.models import HealthProfile, WeightEntry
+from app.models import HealthProfile, NutritionSettings, WeightEntry
+from app.calculations import resolve_health_goal
 from app.schemas import WeightEntryResponse, WeightEntryUpsert
 
 router = APIRouter(prefix="/weight-entries", tags=["weight"])
+
+
+def update_profile_weight(db, profile, latest):
+    if profile is not None and latest is not None:
+        profile.weight_kg = latest.weight_kg
+        nutrition = db.get(NutritionSettings, profile.user_id)
+        profile.goal = resolve_health_goal(profile.weight_kg,
+                                          nutrition.target_weight_kg if nutrition else None, profile.goal)
 
 
 @router.get("", response_model=list[WeightEntryResponse])
@@ -59,8 +68,7 @@ def upsert_weight_entry(
     latest = db.scalar(select(WeightEntry).where(WeightEntry.user_id == current_user.id)
                        .order_by(WeightEntry.measured_on.desc()).limit(1))
     profile = db.get(HealthProfile, current_user.id)
-    if profile is not None and latest is not None:
-        profile.weight_kg = latest.weight_kg
+    update_profile_weight(db, profile, latest)
 
     db.commit()
     db.refresh(entry)
@@ -102,8 +110,7 @@ def delete_weight_entry(
         .order_by(WeightEntry.measured_on.desc())
         .limit(1)
     )
-    if profile is not None and latest is not None:
-        profile.weight_kg = latest.weight_kg
+    update_profile_weight(db, profile, latest)
 
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

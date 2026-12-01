@@ -39,6 +39,20 @@ def calculate_tdee(bmr_kcal: float, activity_level: str) -> float:
     return round(bmr_kcal * ACTIVITY_FACTORS[activity_level], 2)
 
 
+def resolve_health_goal(current_kg: float, target_kg: float | None, fallback: str = "maintain") -> str:
+    if target_kg is None:
+        return fallback
+    # Weights are stored to two decimal places; compare at that same precision.
+    current, target = round(float(current_kg), 2), round(float(target_kg), 2)
+    return "lose" if target < current else "gain" if target > current else "maintain"
+
+
+def calculate_goal_calories(tdee_kcal: float, goal: str) -> float:
+    adjustment = {"lose": -500, "maintain": 0, "gain": 300}[goal]
+    # Keep automatic results within the existing API's calorie bounds.
+    return round(max(500, min(10000, tdee_kcal + adjustment)), 2)
+
+
 def scale_nutrition(per_100g: float, grams: float) -> float:
     return round(per_100g * grams / 100, 2)
 
