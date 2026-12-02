@@ -63,7 +63,8 @@ def _deliver_reset_code(recipient: str, token: str) -> None:
         send_password_reset_mail(recipient, token, get_settings())
     except Exception as error:
         # Never log the token or recipient; the public response is identical.
-        logger.warning("Password reset email delivery failed (%s)", type(error).__name__)
+        logger.warning("Password reset email delivery failed (error_type=%s upstream_status=%s)",
+                       type(error).__name__, getattr(error, "status_code", None))
 
 
 def _as_utc(value: datetime) -> datetime:

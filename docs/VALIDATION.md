@@ -1,5 +1,25 @@
 # Kiểm chứng backend
 
+## 2026-12-02 — Chuẩn bị Railway, giai đoạn A
+
+- **103 tests đạt**, SQLite trong bộ nhớ, Google/Groq/Resend/SMTP giả; 2 cảnh báo
+  deprecation từ thư viện test. Biến test được cô lập trước collection, không dùng
+  database/key thật. Requirements trong venv kiểm tra thỏa constraints hiện tại.
+- Kiểm tra URL Railway cho psycopg 3 và percent-encoding qua ConfigParser Alembic;
+  secret/CORS/media production; readiness khi DB lỗi; giới hạn auth/AI theo process;
+  maintenance; gửi mã Resend HTTPS và SMTP; lỗi/timeout không lộ body/key/mã.
+- Test launcher dùng PORT và một worker với uvicorn.run được mock, thư mục media
+  tạm, chặn thiếu/sai metadata volume Railway; không mở server hoặc kết nối DB thật.
+- `alembic heads`: một head `20261119_0016`; không sửa migration hoặc thêm revision.
+  Chưa chạy toàn chuỗi migration trên PostgreSQL thật; phải làm ở máy học sinh.
+- Kiểm tra cú pháp Python/JSON, local Markdown links, secret/file scan và PowerShell
+  script/snippets. Docker không có trên máy nên **chưa build/chạy Linux container**.
+- Chuẩn bị Dockerfile và bảng Dashboard. Railway Config as Code cũ deprecated nên
+  không ship railway.toml/json; Dashboard là nguồn cấu hình cho luồng demo này.
+- Chưa đăng nhập/tạo Railway resource; chưa thử volume/cloud/OAuth/email/AI thật.
+  Các runbook và checklist là bước tiếp theo trên máy học sinh, không phải bằng
+  chứng rằng deployment đã thành công.
+
 ## 2026-12-01 — Calo tự động theo cân nặng mong muốn
 
 - **71 HTTP tests đạt** trên SQLite bộ nhớ với provider giả. Thêm 9 trường hợp

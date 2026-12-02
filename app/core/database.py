@@ -12,7 +12,10 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+engine_options = {"pool_pre_ping": True}
+if settings.database_url.startswith("postgresql+psycopg://"):
+    engine_options.update(pool_timeout=5, connect_args={"connect_timeout": settings.db_connect_timeout_seconds})
+engine = create_engine(settings.database_url, **engine_options)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

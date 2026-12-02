@@ -11,3 +11,8 @@ htmlcov/
 *.db
 *.sqlite*
 media/
+*.dump
+*.backup
+*.tar.gz
+*.jks
+*.keystore

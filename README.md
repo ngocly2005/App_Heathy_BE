@@ -1,5 +1,15 @@
 # AppHealth backend chính
 
+## Railway demo — chuẩn bị 02/12/2026
+
+[Triển khai từng bước trên máy học sinh](docs/RAILWAY_DEPLOY_STUDENT.md) ·
+[Checklist nghiệm thu](docs/RAILWAY_ACCEPTANCE.md) ·
+[Bật/tắt, backup và restore](docs/RAILWAY_OPERATIONS.md).
+Source branch `codex/railway-demo-setup`; chưa tạo deployment ở máy nguồn.
+Dockerfile + Dashboard settings, URL psycopg 3 dùng chung Alembic, `/ready`,
+volume ảnh, validator production và Resend HTTPS. Không thêm migration.
+SMTP local vẫn dùng được; Railway Hobby chọn `MAIL_PROVIDER=resend`.
+
 ## Mục tiêu calo theo cân nặng — 01/12/2026
 
 Khi `calorie_target=null`, `target_weight_kg` nhỏ hơn/bằng/lớn hơn cân nặng hiện
