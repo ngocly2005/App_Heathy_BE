@@ -70,6 +70,8 @@ def list_foods(
     response_model=FoodLogResponse,
     status_code=status.HTTP_201_CREATED,
 )
+
+
 def create_food_log(
     payload: FoodLogCreate,
     current_user: CurrentUser,
