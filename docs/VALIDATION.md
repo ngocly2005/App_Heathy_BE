@@ -1,5 +1,20 @@
 # Kiểm chứng backend
 
+## 2026-12-04 — Kết quả phân tích ảnh bằng tiếng Việt
+
+- Sửa prompt backend cho `/api/v1/ai/photo/analyze`: yêu cầu tiếng Việt có dấu
+  cho `notes`, tên món trong `items` và `disclaimer`; giữ tên thương hiệu khi cần.
+  Câu yêu cầu gửi kèm ảnh cũng dùng tiếng Việt. Giữ nguyên schema JSON, đơn vị,
+  giới hạn 20 món và bước người dùng xác nhận trước khi lưu nhật ký.
+- **31 tests đạt** với `tests/test_integration.py` và
+  `tests/test_chat_meal_followups.py`; DB SQLite trong bộ nhớ, provider được mock,
+  không gọi Groq hoặc dùng DB/key thật. Có 2 cảnh báo deprecation thư viện test.
+- Chỉ đổi backend, không cần migration hoặc xuất lại APK. Railway phải build/deploy
+  commit mới từ branch `codex/railway-demo-setup`, không redeploy lại image cũ.
+- Chưa kiểm chứng ngôn ngữ đầu ra với model Groq thật sau thay đổi. Sau deploy,
+  phân tích một ảnh mới và kiểm tra cả ghi chú, tên món, lưu ý cùng số liệu.
+  Các kết quả/lịch sử đã lưu tiếng Anh không được dịch lại bởi thay đổi prompt.
+
 ## 2026-12-02 — Chuẩn bị Railway, giai đoạn A
 
 - **103 tests đạt**, SQLite trong bộ nhớ, Google/Groq/Resend/SMTP giả; 2 cảnh báo
