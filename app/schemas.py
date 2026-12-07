@@ -443,6 +443,7 @@ class PhotoAnalysisHistoryResponse(BaseModel):
     analysis: PhotoAnalysisResponse | None
     error_code: int | None
     request_id: str | None = None
+    error_message: str | None = None
 
 
 class PhotoConfirmRequest(BaseModel):
@@ -509,4 +510,5 @@ class AIInteractionResponse(BaseModel):
     response: dict | None
     status: str
     error_code: int | None
+    error_message: str | None = None
     created_at: datetime

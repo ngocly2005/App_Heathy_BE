@@ -1,5 +1,8 @@
 # AppHealth backend chính
 
+[Sửa và nghiệm thu 5 lỗi trên Railway/APK — 07/12/2026](docs/RAILWAY_FIX_5_FEATURES_STUDENT.md):
+Google, quên mật khẩu, chat, phân tích ảnh và đối chiếu dữ liệu cloud.
+
 ## Railway demo — chuẩn bị 02/12/2026
 
 [Triển khai từng bước trên máy học sinh](docs/RAILWAY_DEPLOY_STUDENT.md) ·

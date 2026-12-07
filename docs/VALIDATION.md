@@ -1,5 +1,28 @@
 # Kiểm chứng backend
 
+## 2026-12-07 — Năm luồng trên Railway và APK
+
+- **120 tests đạt**, 2 deprecation warnings thư viện test. Chạy toàn bộ `pytest -q`
+  bằng Python 3.12 trong venv kiểm thử; SQLite bộ nhớ và provider mock, không dùng
+  DB/key thật, không gửi email/Google/Groq thật.
+- 17 trường hợp mới kiểm tra phân loại HTTP provider/timeout/kết nối, JSON lỗi/
+  câu trả lời bị cắt, không lộ canary key/body/context, không tự retry AI POST;
+  lỗi chat/photo qua lịch sử vẫn có giải thích an toàn và giữ response/analysis null.
+- Test đăng ký → tạo món riêng → vận động thủ công → đọc bằng DB session mới
+  xác nhận commit vào `users`, `user_foods`, `activity_logs`, không thêm vào danh mục.
+- Thêm `python -m app.diagnostics`: đọc DB/cấu hình/commit/count, kiểm thử chỉ đọc
+  và không in secret. `--probe-ai` là lựa chọn gọi 2 request tổng hợp trên server;
+  chưa chạy cờ này với provider thật tại máy nguồn.
+- Prompt chat yêu cầu tiếng Việt cho mọi trường hiển thị kể cả lịch sử tiếng Anh;
+  giữ prompt ảnh tiếng Việt đã sửa 04/12. Không thay dữ liệu lịch sử đã lưu.
+- OpenAPI cập nhật error_message tùy chọn và readiness đã có trong code.
+  Không thêm migration; head vẫn `20261119_0016`.
+- Kiểm tra chỉ đọc domain thật: `/health` và `/ready` HTTP 200 ngày 07/12/2026.
+  Chưa có kết nối tới cấu hình runtime/tài khoản provider hoặc thiết bị học sinh;
+  cần nghiệm thu OAuth release, giao mail, model và CRUD cloud theo runbook mới.
+- 9 khối PowerShell trong hai tài liệu sửa lỗi được parse cú pháp, không thực thi
+  các lệnh deploy/SSH/build APK của học sinh trên máy nguồn.
+
 ## 2026-12-04 — Kết quả phân tích ảnh bằng tiếng Việt
 
 - Sửa prompt backend cho `/api/v1/ai/photo/analyze`: yêu cầu tiếng Việt có dấu

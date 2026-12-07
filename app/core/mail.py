@@ -28,9 +28,9 @@ def send_password_reset_mail(recipient: str, token: str, settings: Settings) -> 
     message = EmailMessage()
     message["From"] = settings.mail_from_email if settings.mail_provider == "resend" else settings.smtp_from_email
     message["To"] = recipient
-    message["Subject"] = "FitChat: mã đặt lại mật khẩu"
+    message["Subject"] = "AppHealth: mã đặt lại mật khẩu"
     message.set_content(
-        "Bạn đã yêu cầu đặt lại mật khẩu FitChat.\n\n"
+        "Bạn đã yêu cầu đặt lại mật khẩu AppHealth.\n\n"
         "Mở ứng dụng, chọn Quên mật khẩu rồi nhập mã 8 chữ số sau:\n\n"
         f"{token}\n\n"
         f"Mã có hiệu lực trong {settings.password_reset_minutes} phút và chỉ dùng một lần. "

@@ -61,6 +61,7 @@ def _allow_reset_request(email: str, seconds: int) -> bool:
 def _deliver_reset_code(recipient: str, token: str) -> None:
     try:
         send_password_reset_mail(recipient, token, get_settings())
+        logger.info("Password reset email accepted by provider (provider=%s)", get_settings().mail_provider)
     except Exception as error:
         # Never log the token or recipient; the public response is identical.
         logger.warning("Password reset email delivery failed (error_type=%s upstream_status=%s)",

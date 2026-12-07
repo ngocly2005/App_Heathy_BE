@@ -6,13 +6,13 @@ import logging
 import re
 from typing import TypeVar
 
-from fastapi import HTTPException
-from groq import APIError, APIStatusError, Groq
+from groq import APIConnectionError, APIError, APIStatusError, APITimeoutError, Groq
 from groq.types.chat import ChatCompletionContentPartParam, ChatCompletionMessageParam
-from httpx import RequestError
+from httpx import RequestError, TimeoutException
 from pydantic import BaseModel, ValidationError
 
 from app.core.config import get_settings
+from app.core.ai_errors import AIProviderError
 
 ResponseModel = TypeVar("ResponseModel", bound=BaseModel)
 logger = logging.getLogger(__name__)
@@ -32,7 +32,7 @@ def ask_groq(
         settings.groq_api_key.get_secret_value().strip() if settings.groq_api_key else ""
     )
     if not api_key:
-        raise HTTPException(status_code=503, detail="Configure GROQ_API_KEY")
+        raise AIProviderError("not_configured")
 
     content: str | list[ChatCompletionContentPartParam] = prompt
     if image_data is not None:
@@ -73,27 +73,44 @@ def ask_groq(
                 response_format={"type": "json_object"},
                 temperature=0.2,
                 max_completion_tokens=4096,
-                # Reasoning controls belong to the configured chat model, not every vision model.
-                **({"reasoning_format": "hidden"} if image_data is None else {}),
+                # JSON mode already selects a compatible reasoning format. Sending
+                # reasoning_format unconditionally rejects non-reasoning chat models.
             )
     except (APIError, RequestError, ValueError) as error:
         # Provider bodies can echo API keys, health context or base64 images.
         # Log only diagnostic metadata, never the exception text or body.
+        upstream_status = error.status_code if isinstance(error, APIStatusError) else None
+        if isinstance(error, (APITimeoutError, TimeoutException)):
+            kind = "timeout"
+        elif upstream_status in {401, 403}:
+            kind = "authentication"
+        elif upstream_status == 404:
+            kind = "model_unavailable"
+        elif upstream_status == 429:
+            kind = "rate_limited"
+        elif upstream_status in {400, 413, 422}:
+            kind = "request_rejected"
+        elif isinstance(error, (APIConnectionError, RequestError)):
+            kind = "connection"
+        else:
+            kind = "provider_unavailable"
         logger.warning(
-            "Groq request failed: error_type=%s upstream_status_code=%s model=%s",
+            "Groq request failed: kind=%s error_type=%s upstream_status_code=%s model=%s",
+            kind,
             type(error).__name__,
-            error.status_code if isinstance(error, APIStatusError) else None,
+            upstream_status,
             model,
         )
-        raise HTTPException(
-            status_code=502, detail="AI provider could not complete request"
-        ) from error
+        raise AIProviderError(kind) from None
 
     if not response.choices:
-        raise HTTPException(status_code=502, detail="AI returned no usable result")
+        logger.warning("Groq response rejected: kind=empty_response model=%s", model)
+        raise AIProviderError("empty_response")
     choice = response.choices[0]
     if choice.finish_reason != "stop" or not choice.message.content:
-        raise HTTPException(status_code=502, detail="AI returned no usable result")
+        kind = "truncated_response" if choice.finish_reason == "length" else "empty_response"
+        logger.warning("Groq response rejected: kind=%s model=%s", kind, model)
+        raise AIProviderError(kind)
 
     text = re.sub(r"\A\s*<think>.*?</think>\s*", "", choice.message.content, flags=re.S).strip()
     fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, flags=re.S | re.I)
@@ -101,5 +118,6 @@ def ask_groq(
         text = fenced.group(1)
     try:
         return response_schema.model_validate_json(text)
-    except ValidationError as error:
-        raise HTTPException(status_code=502, detail="AI returned invalid data") from error
+    except ValidationError:
+        logger.warning("Groq response rejected: kind=invalid_response model=%s", model)
+        raise AIProviderError("invalid_response") from None

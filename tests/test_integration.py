@@ -584,7 +584,7 @@ def _assert_groq_sdk_wire(monkeypatch):
     adapter.ask_groq(system_instruction="Offline",prompt="Chat",response_schema=MealChatResponse)
     assert requests[0][0] == "/openai/v1/chat/completions"
     assert requests[0][1]["model"] == "vision-model" and "reasoning_format" not in requests[0][1]
-    assert requests[1][1]["model"] == "chat-model" and requests[1][1]["reasoning_format"] == "hidden"
+    assert requests[1][1]["model"] == "chat-model" and "reasoning_format" not in requests[1][1]
 
 
 def test_google_exchange_refresh_rotation_and_logout(api, monkeypatch):

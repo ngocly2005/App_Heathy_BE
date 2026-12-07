@@ -7,6 +7,7 @@ from fastapi import APIRouter, File, HTTPException, UploadFile, Query, status
 from sqlalchemy import select
 
 from app.core.config import get_settings
+from app.core.ai_errors import AIProviderError, stored_ai_error
 from app.core.groq_client import ask_groq
 from app.core.images import validate_image
 from app.dependencies import CurrentUser, DbSession
@@ -28,7 +29,10 @@ router = APIRouter(prefix="/ai", tags=["ai"])
 
 MEAL_PROMPT = """You suggest practical meals for a calorie-tracking application.
 Use the supplied health profile, goal and today's calorie/macro totals.
-Answer in the user's language. Offer simple portions, label nutrition as estimates.
+Always answer in Vietnamese with diacritics, including answer, suggestions,
+follow_up_questions and disclaimer, even when earlier conversation messages are in English.
+Keep JSON field names unchanged. Do not translate numbers or units into JSON strings.
+Offer simple portions, label nutrition as estimates.
 Put the complete requested response in answer and/or full meal descriptions in suggestions.
 suggestions are meal content displayed inside this assistant message; include all portions and details,
 not teasers, links or follow-up questions. Use an empty suggestions list when no meals are suggested.
@@ -80,7 +84,8 @@ def recorded_ai(db, user_id, kind, context_date, question, operation):
         result = operation()
     except HTTPException as exc:
         db.add(AIInteraction(user_id=user_id, kind=kind, context_date=context_date,
-                            question=question, status="error", error_code=exc.status_code))
+                            question=question, status="error", error_code=exc.status_code,
+                            response={"error_kind": exc.kind} if isinstance(exc, AIProviderError) else None))
         db.commit()
         raise
     db.add(AIInteraction(user_id=user_id, kind=kind, context_date=context_date,
@@ -95,7 +100,11 @@ def chat_history(current_user: CurrentUser, db: DbSession,
     statement = select(AIInteraction).where(AIInteraction.user_id == current_user.id, AIInteraction.kind == "chat")
     if before_id is not None:
         statement = statement.where(AIInteraction.id < before_id)
-    return list(reversed(list(db.scalars(statement.order_by(AIInteraction.id.desc()).limit(limit)))))
+    rows = reversed(list(db.scalars(statement.order_by(AIInteraction.id.desc()).limit(limit))))
+    return [AIInteractionResponse.model_validate(row).model_copy(update={
+        "response": row.response if row.status == "success" else None,
+        "error_message": stored_ai_error(row.response) if row.status == "error" else None,
+    }) for row in rows]
 
 
 PHOTO_PROMPT = """Bạn phân tích ảnh thực phẩm cho ứng dụng theo dõi dinh dưỡng bằng tiếng Việt.
@@ -155,9 +164,11 @@ def latest_photo_analysis(
         return None
     return PhotoAnalysisHistoryResponse(
         id=row.id, status=row.status, error_code=row.error_code,
+        error_message=stored_ai_error(row.response) if row.status == "error" else None,
         request_id=row.question.removeprefix("photo_request:")
             if row.question and row.question.startswith("photo_request:") else None,
-        analysis=PhotoAnalysisResponse.model_validate(row.response) if row.response is not None else None)
+        analysis=PhotoAnalysisResponse.model_validate(row.response)
+            if row.status == "success" and row.response is not None else None)
 
 
 @router.post(
