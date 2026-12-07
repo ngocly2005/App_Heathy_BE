@@ -83,10 +83,12 @@ def test_bad_port_fails_before_server_start(value):
         container_port(value)
 
 
-def test_startup_uses_injected_port_without_starting_server(monkeypatch, tmp_path):
+@pytest.mark.parametrize("concurrency", [32, 64])
+def test_startup_uses_injected_port_without_starting_server(monkeypatch, tmp_path, concurrency):
     from app import deploy
     import uvicorn
     monkeypatch.setenv("PORT", "9123")
+    monkeypatch.setenv("API_CONCURRENCY_LIMIT", str(concurrency))
     monkeypatch.setattr(deploy, "get_settings", lambda: Settings(_env_file=None, food_media_dir=str(tmp_path)))
     run = Mock()
     monkeypatch.setattr(uvicorn, "run", run)
@@ -94,6 +96,14 @@ def test_startup_uses_injected_port_without_starting_server(monkeypatch, tmp_pat
     assert run.call_args.args == ("app.main:app",)
     assert run.call_args.kwargs["port"] == 9123
     assert run.call_args.kwargs["workers"] == 1 and run.call_args.kwargs["host"] == "0.0.0.0"
+    assert run.call_args.kwargs["limit_concurrency"] == concurrency
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "129", "unlimited"])
+def test_invalid_concurrency_cannot_remove_the_resource_guard(monkeypatch, value):
+    monkeypatch.setenv("API_CONCURRENCY_LIMIT", value)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
 
 
 def test_ready_queries_isolated_db_and_sanitizes_outage(api):

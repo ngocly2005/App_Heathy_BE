@@ -1,5 +1,23 @@
 # Kiểm chứng backend
 
+## 2026-12-07 — 503 khi tải ảnh và đối chiếu tạo món Admin
+
+- **126 tests đạt**, 2 deprecation warnings thư viện test, DB/provider cô lập.
+- Tái hiện bằng HTTP parser H11 thật của Uvicorn, transport trong bộ nhớ: 24 kết
+  nối cùng đợt tải ảnh/POST bị giới hạn 8 chặn, mức mặc định mới 32 cho qua.
+  Test không mở socket hoặc server thật. Đây là kiểm tra cổng nhận HTTP, không
+  phải benchmark CPU/RAM Railway hay xác nhận thao tác trực tiếp của học sinh.
+- Thêm `API_CONCURRENCY_LIMIT=32`, giá trị hợp lệ 8..128, thay mức hardcode 8;
+  kiểm tra env override 64 và từ chối cấu hình không giới hạn/sai giá trị.
+  Giữ một worker, limiter auth/AI và các kiểm tra volume/migration hiện có.
+- Test Admin POST `/api/v1/admin/foods` trả 201, đọc lại `foods` qua DB session
+  mới, sau đó list/search/read/update/deactivate vẫn nhất quán với catalog.
+- Lệnh diagnostics in thêm `api_concurrency_limit` để đối chiếu container mới.
+- Log người dùng gửi chỉ có GET ảnh/custom-foods, chưa có POST Admin; hướng dẫn
+  mục 10 runbook yêu cầu kiểm tra request đúng thời điểm bấm Lưu và DB import.
+- Chỉ đổi backend; không cần build lại APK, không thêm migration hoặc thay data.
+  Chưa chạy lại thao tác Admin trên điện thoại/Railway thật sau bản sửa này.
+
 ## 2026-12-07 — Năm luồng trên Railway và APK
 
 - **120 tests đạt**, 2 deprecation warnings thư viện test. Chạy toàn bộ `pytest -q`

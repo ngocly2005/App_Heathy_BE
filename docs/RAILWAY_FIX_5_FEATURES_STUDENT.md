@@ -400,3 +400,47 @@ cũng không tự chuyển sang laptop nếu server gặp lỗi.
 
 Test tự động ở máy nguồn dùng SQLite cô lập và provider mock; không thay thế các
 ô nghiệm thu thật trên. Không ai cần lấy mật khẩu/key của bạn để đọc báo cáo an toàn.
+
+## 10. Tải ảnh báo Exceeded concurrency limit và tạo món Admin
+
+Log `Exceeded concurrency limit` cùng HTTP 503 ở `/foods/{id}/image` là giới hạn
+Uvicorn, xảy ra trước khi request đi vào API nghiệp vụ. Mức 8 trước đây quá thấp
+cho nhiều kết nối ảnh/keep-alive. Bản sửa đọc `API_CONCURRENCY_LIMIT`, mặc định 32,
+giới hạn giá trị 8..128; giữ một worker và các giới hạn auth/AI hiện có.
+
+1. Deploy **commit backend mới nhất** của branch `codex/railway-demo-setup`.
+2. Trong Variables của **App_Heathy_BE**, có thể đặt `API_CONCURRENCY_LIMIT=32`
+   rồi Apply/Deploy. Nếu không đặt, code mới mặc định 32. Chỉ thêm biến vào image
+   cũ không sửa được giá trị 8 đang hardcode. Không cần build lại APK cho bản sửa này.
+3. Chạy `python -m app.diagnostics` trong API để xác nhận `api_concurrency_limit=32`
+   và `database.current_database=apphealth_l18_import`.
+4. Mở lại màn hình/tải lại dữ liệu. Nếu app đang chờ đối chiếu thao tác cũ,
+   bấm Tải lại và kiểm tra món đã có chưa trước khi gửi lại, tránh tạo trùng.
+5. Vào **Admin → Quản lý món ăn**, tạo một món có tên dễ tìm, duy nhất. Quan sát
+   runtime log đúng thời điểm bấm Lưu:
+
+| Request/status | Ý nghĩa và hướng kiểm tra |
+|---|---|
+| `POST /api/v1/admin/foods` → 201 | API đã commit món vào `foods`; refresh SQL và kiểm tra đúng DB |
+| 401 / 403 | phiên hoặc quyền Admin hiện tại; kiểm tra user đăng nhập và role trong DB import |
+| 409 | trùng tên; tìm món đã tồn tại trước khi thử lại |
+| 422 | dữ liệu gửi không hợp lệ; xem thông báo form |
+| 503 + `Exceeded concurrency limit` | còn chạm giới hạn Uvicorn; kiểm tra đã deploy code mới, RAM/CPU và số kết nối |
+| Không có POST | chưa xác nhận request tạo món tới server; kiểm tra form/nút Lưu, request kiểm tra quyền `/auth/me`, Logcat |
+
+Trong SQL Editor của kết nối Railway, chạy:
+
+```sql
+SELECT current_database();
+SELECT id, name, is_active
+FROM public.foods
+ORDER BY id DESC
+LIMIT 20;
+```
+
+Món tạo trong Admin nằm ở `foods`; `user_foods` là món cá nhân ở màn Món ăn của tôi.
+Các dòng `GET /foods/.../image` hoặc `GET /custom-foods` không chứng minh đã ghi món.
+Log SSH đóng session là thông tin của phiên SSH, không phải kết quả transaction tạo món.
+
+Nếu vẫn còn lỗi, giữ lại thời điểm bấm Lưu, status của POST, tên món test và
+thông báo trên màn Admin. Không gửi token/connection URL/password trong ảnh log.

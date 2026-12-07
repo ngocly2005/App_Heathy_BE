@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     resend_api_key: SecretStr | None = None
     auth_requests_per_minute: int = Field(default=30, ge=1, le=300)
     ai_requests_per_minute: int = Field(default=5, ge=1, le=60)
+    api_concurrency_limit: int = Field(default=32, ge=8, le=128)
     maintenance_mode: bool = False
     password_reset_minutes: int = Field(default=15, ge=5, le=60)
     password_reset_cooldown_seconds: int = Field(default=60, ge=0, le=3600)

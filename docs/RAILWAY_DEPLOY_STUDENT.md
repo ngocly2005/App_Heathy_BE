@@ -129,6 +129,7 @@ Gắn volume riêng `apphealth-food-media` vào `/data/food` trước lần ch�
 | `MAX_IMAGE_SIZE_MB` | `8`; backend kiểm tra JPEG/PNG/WebP và giới hạn pixel | Không |
 | `AUTH_REQUESTS_PER_MINUTE` | `30`, theo IP trong một process | Không |
 | `AI_REQUESTS_PER_MINUTE` | `5`, theo user trong một process | Không |
+| `API_CONCURRENCY_LIMIT` | `32` mặc định, khoảng `8..128`; giới hạn kết nối/tác vụ Uvicorn đồng thời | Không |
 | `MAINTENANCE_MODE` | `false`; chỉ bật tạm khi backup/restore có kiểm soát | Không |
 | `FORWARDED_ALLOW_IPS` | `*` chỉ khi HTTP service chỉ được expose qua Railway edge, không có TCP proxy khác | Không |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `45`, cho container tối đa 40 giây dừng êm trước khi Railway ép dừng | Không |
@@ -137,7 +138,7 @@ Các JWT issuer/audience, prefix `/api/v1`, hạn token giữ mặc định đ�
 
 MAINTENANCE_MODE=true trả 503 cho API nghiệp vụ nhưng giữ `/health` và `/ready`, giúp khóa truy cập khi sao lưu volume vẫn gắn với container đang chạy. Đặt lại false sau khi backup; đây không phải chế độ tiết kiệm compute.
 
-Proxy headers được Uvicorn xử lý khi tin Railway edge. Chỉ cấu hình trust-all trong boundary Railway đã nêu để rate limit thấy IP thật; không dùng cấu hình này cho server tùy ý trên Internet. Limiter nằm trong RAM, reset khi restart, không phải quota tiền bền vững; giữ **một worker, một replica**, đặt ngân sách Groq riêng. Concurrency API ban đầu giới hạn 8 để giảm quá tải; không phải cam kết đủ RAM cho mọi ảnh.
+Proxy headers được Uvicorn xử lý khi tin Railway edge. Chỉ cấu hình trust-all trong boundary Railway đã nêu để rate limit thấy IP thật; không dùng cấu hình này cho server tùy ý trên Internet. Limiter nằm trong RAM, reset khi restart, không phải quota tiền bền vững; giữ **một worker, một replica**, đặt ngân sách Groq riêng. `API_CONCURRENCY_LIMIT` mặc định 32 thay cho mức 8 cũ gây 503 khi tải nhiều ảnh. Uvicorn tính cả kết nối keep-alive; theo dõi RAM/CPU/latency khi nghiệm thu, không tăng giới hạn vô hạn hoặc tăng worker để né lỗi.
 
 **Đạt:** reference resolved, hai volume tách biệt, chưa lộ secret. Nếu chưa có key/provider, để trống có chủ đích và ghi tính năng chưa nghiệm thu; không điền key mẫu để ứng dụng tưởng đã cấu hình.
 

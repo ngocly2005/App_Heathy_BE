@@ -33,6 +33,7 @@ def deployment_report(settings=None, db_engine=None) -> dict:
         "commit": os.getenv("RAILWAY_GIT_COMMIT_SHA"),
         "environment": settings.environment,
         "maintenance_mode": settings.maintenance_mode,
+        "api_concurrency_limit": settings.api_concurrency_limit,
         "google_web_client_id": settings.google_web_client_id or None,  # public OAuth ID
         "ai": {"provider": "groq", "key_present": bool(settings.groq_api_key and
                    settings.groq_api_key.get_secret_value().strip()),

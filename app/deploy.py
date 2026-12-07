@@ -35,7 +35,8 @@ def main():
     port = container_port(os.environ.get("PORT", "8000"))
     prepare_media_directory(settings.food_media_dir)
     uvicorn.run("app.main:app", host="0.0.0.0", port=port, workers=1,
-                limit_concurrency=8, timeout_graceful_shutdown=40, proxy_headers=True,
+                limit_concurrency=settings.api_concurrency_limit,
+                timeout_graceful_shutdown=40, proxy_headers=True,
                 forwarded_allow_ips=os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1"))
 
 

@@ -58,6 +58,10 @@ def test_admin_catalog_roundtrip_is_shared_with_the_user_food_catalog(api):
                "fat_per_100g": 2, "is_active": True}
     created = body(api.post("/api/v1/admin/foods", headers=admin_headers, json=initial), 201)
     item_id = created["id"]
+    with Session(api.test_engine) as db:
+        stored = db.get(Food, item_id)
+        assert stored is not None and stored.name == initial["name"]
+        assert float(stored.calories_per_100g) == initial["calories_per_100g"]
     assert body(api.get(f"/api/v1/admin/foods/{item_id}", headers=admin_headers)) == created
     page = body(api.get("/api/v1/admin/foods", headers=admin_headers,
                         params={"q": "Native shared", "page": 1, "per_page": 1,
