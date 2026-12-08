@@ -1,5 +1,8 @@
 # AppHealth backend chính
 
+[Sửa ảnh món trong nhật ký — 08/12/2026](docs/DIARY_FOOD_IMAGES_20261208.md):
+deploy backend với migration `20261208_0017`, sau đó cài APK **0.1.2**.
+
 [Sửa và nghiệm thu 5 lỗi trên Railway/APK — 07/12/2026](docs/RAILWAY_FIX_5_FEATURES_STUDENT.md):
 Google, quên mật khẩu, chat, phân tích ảnh và đối chiếu dữ liệu cloud.
 
@@ -25,7 +28,7 @@ Chưa nhập cân nặng mong muốn thì dùng mục tiêu trong hồ sơ. Calo
 Dashboard, lịch sử, lịch và ngữ cảnh AI dùng chung phép tính; `tdee_kcal` trong
 hồ sơ vẫn là mức duy trì. Hồ sơ cũ có cân nặng mục tiêu được suy ra khi đọc,
 không cần lưu lại. Pull cả FE/BE, khởi động lại API rồi cài APK mới.
-Không thêm migration; head vẫn `20261119_0016`.
+Đợt sửa calo này không thêm migration; tại thời điểm 01/12 head là `20261119_0016`.
 
 FastAPI cho Android và React Admin trong repo `Heathy_Team`. Đây là bản hoàn chỉnh
 dùng trên máy giáo viên/học sinh. Bộ chia sprint cập nhật nằm ngoài repo này.
@@ -91,7 +94,7 @@ alembic current
 alembic heads
 ```
 
-Source hiện có **một head `20261119_0016`**. Alembic sẽ áp dụng các revision
+Source hiện có **một head `20261208_0017`**. Alembic sẽ áp dụng các revision
 còn thiếu theo thứ tự. Sau khi kiểm tra cấu hình và sao lưu,
 giáo viên thực hiện:
 

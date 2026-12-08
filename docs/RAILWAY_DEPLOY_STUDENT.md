@@ -207,7 +207,7 @@ python -m alembic current
 python -m alembic heads
 ```
 
-Đạt: một head `20261119_0016`, current đã ở head. Đây cũng là lần xác nhận thực tế toàn chuỗi trên PostgreSQL mới. Nếu thất bại từ pre-deploy: đọc tên revision/lỗi, đối chiếu README trước; không tạo user để vượt guard migration cũ. File `.PY` lịch sử không được đổi thành `.py`. Migration đã seed catalog và 100 món/ảnh; không chạy seed khác từ thư mục bài học.
+Đạt: một head `20261208_0017`, current đã ở head. Revision 0017 giữ liên kết món cá nhân để tải ảnh nhật ký; xem [bản sửa 08/12](DIARY_FOOD_IMAGES_20261208.md). Đây cũng là lần xác nhận thực tế toàn chuỗi trên PostgreSQL mới. Nếu thất bại từ pre-deploy: đọc tên revision/lỗi, đối chiếu README trước; không tạo user để vượt guard migration cũ. File `.PY` lịch sử không được đổi thành `.py`. Migration đã seed catalog và 100 món/ảnh; không chạy seed khác từ thư mục bài học.
 
 Tạo tài khoản demo bằng app sau bước Android hoặc qua form web đăng ký nếu có; màn web Admin hiện chủ yếu đăng nhập, không giả định có đăng ký Admin. Sau khi user đã tồn tại, trong shell Linux:
 

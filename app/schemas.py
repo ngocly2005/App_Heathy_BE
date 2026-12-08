@@ -212,6 +212,7 @@ class FoodLogResponse(BaseModel):
 
     id: int
     food_id: int | None
+    custom_food_id: int | None = None
     log_date: date
     meal_type: str
     meal_time: str | None = None

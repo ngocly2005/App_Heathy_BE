@@ -186,6 +186,9 @@ class FoodLog(Base):
     food_id: Mapped[int | None] = mapped_column(
         ForeignKey("foods.id", ondelete="SET NULL")
     )
+    custom_food_id: Mapped[int | None] = mapped_column(
+        ForeignKey("user_foods.id", ondelete="SET NULL"), nullable=True
+    )
     log_date: Mapped[date] = mapped_column(Date)
     meal_type: Mapped[str] = mapped_column(String(20))
     meal_time: Mapped[str | None] = mapped_column(String(5))

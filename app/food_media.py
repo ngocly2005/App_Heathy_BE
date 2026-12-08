@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 from app.core.config import get_settings
 from app.core.images import validate_image
 from app.dependencies import AdminUser, CurrentUser, DbSession
-from app.models import Food, UserFood
+from app.models import Food, FoodLog, UserFood
 
 router = APIRouter(tags=["food images"])
 
@@ -105,6 +105,26 @@ def serve(row: Food | UserFood) -> FileResponse:
 @router.get("/foods/{food_id}/image")
 def catalog_image(food_id: int, current_user: CurrentUser, db: DbSession):
     return serve(get_catalog(db, food_id))
+
+
+@router.get("/food-logs/{log_id}/image", response_class=FileResponse,
+            responses={200: {"content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}}}})
+def food_log_image(log_id: int, current_user: CurrentUser, db: DbSession) -> FileResponse:
+    """Resolve the exact linked food, never a name that may have changed/recurred."""
+    log = db.get(FoodLog, log_id)
+    if log is None or log.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Food image not found")
+    row = None
+    if log.food_id is not None:
+        # A deactivated catalog entry can still illustrate its owner's past log.
+        row = db.get(Food, log.food_id)
+    elif log.custom_food_id is not None:
+        row = db.get(UserFood, log.custom_food_id)
+        if row is not None and row.user_id != current_user.id:
+            row = None
+    if row is None:
+        raise HTTPException(status_code=404, detail="Food image not found")
+    return serve(row)
 
 
 @router.put("/admin/foods/{food_id}/image")

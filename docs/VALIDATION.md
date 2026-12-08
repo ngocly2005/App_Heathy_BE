@@ -1,5 +1,22 @@
 # Kiểm chứng backend
 
+## 2026-12-08 — Ảnh món ăn trong nhật ký
+
+- **133 tests đạt**, 2 deprecation warnings thư viện test. Toàn bộ pytest chạy
+  bằng Python 3.12, database SQLite bộ nhớ và provider giả, không dùng DB/key thật.
+- Kiểm tra log catalog đã có trước khi tải ảnh, ảnh sau khi đổi tên/ngừng hoạt
+  động, log từ bữa đã lưu; nhật ký giữ tên và dinh dưỡng tại thời điểm ghi.
+- Món cá nhân lưu `custom_food_id` qua POST, list, dashboard, lịch sử và sửa gram.
+  Catalog và món cá nhân cùng ID vẫn dùng đúng ảnh. Log của người khác, nguồn cá
+  nhân của người khác, nguồn thiếu/xóa và snapshot chỉ trùng tên đều không lộ ảnh.
+- Revision mới `20261208_0017`: kiểm tra upgrade/downgrade trên SQLite tạm, giữ
+  hàng cũ và `ON DELETE SET NULL`; biên dịch DDL PostgreSQL offline, chỉ thêm
+  cột nullable/foreign key. Graph có đúng một head. Không upgrade DB thật.
+- OpenAPI bổ sung ảnh theo log và trường `custom_food_id` tùy chọn. Hướng dẫn
+  yêu cầu Pre-deploy Alembic trước API mới và cài APK 0.1.2 sau backend.
+- Chưa deploy/đọc ảnh trên Railway hoặc kiểm thử UI điện thoại sau bản sửa này.
+  Dữ liệu lịch sử không bị ghép ảnh theo tên hay backfill liên kết suy đoán.
+
 ## 2026-12-07 — 503 khi tải ảnh và đối chiếu tạo món Admin
 
 - **126 tests đạt**, 2 deprecation warnings thư viện test, DB/provider cô lập.

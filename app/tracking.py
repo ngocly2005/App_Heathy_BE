@@ -88,6 +88,7 @@ def create_food_log(
     food_log = FoodLog(
         user_id=current_user.id,
         food_id=None if payload.custom_food_id is not None else food.id,
+        custom_food_id=payload.custom_food_id,
         log_date=payload.log_date,
         meal_type=payload.meal_type,
         meal_time=payload.meal_time,

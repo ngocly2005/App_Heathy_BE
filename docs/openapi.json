@@ -3171,6 +3171,55 @@
         }
       }
     },
+    "/api/v1/food-logs/{log_id}/image": {
+      "get": {
+        "tags": [
+          "food images"
+        ],
+        "summary": "Food Log Image",
+        "description": "Resolve the exact linked food, never a name that may have changed/recurred.",
+        "operationId": "food_log_image_api_v1_food_logs__log_id__image_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "log_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Log Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/foods/{food_id}/image": {
       "put": {
         "tags": [
@@ -3965,6 +4014,17 @@
               }
             ],
             "title": "Food Id"
+          },
+          "custom_food_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Food Id"
           },
           "log_date": {
             "type": "string",

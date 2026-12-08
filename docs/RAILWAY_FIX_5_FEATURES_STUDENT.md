@@ -1,5 +1,8 @@
 # Sửa và nghiệm thu 5 tính năng trên Railway + APK — 07/12/2026
 
+**Cập nhật 08/12:** nếu dùng source mới nhất, làm [bản sửa ảnh nhật ký](DIARY_FOOD_IMAGES_20261208.md)
+trước: Pre-deploy phải chạy migration `20261208_0017`, APK mới là **0.1.2**.
+
 Tài liệu tiếp nối hệ thống **đã deploy**, không cài backend từ đầu. Thực hiện trên
 **máy học sinh**. Repo có sẵn tại `D:\project-capstone\backend` và
 `D:\project-capstone\frontend`. Project Railway `proactive-delight`, environment
@@ -44,7 +47,8 @@ deploy commit mới nhất từ source. Redeploy một deployment cũ không ph�
 đã lấy code mới. Đợi thành công trước khi chạy lệnh chẩn đoán bên dưới.
 
 Giữ `DATABASE_URL`, `SECRET_KEY`, các volume và cấu hình production đang hoạt động.
-**Bản sửa này không thêm migration; head vẫn `20261119_0016`.**
+Đợt sửa 5 tính năng ngày 07/12 không thêm migration. Source ngày 08/12 trở đi có
+head `20261208_0017`; đặt Pre-deploy `python -m alembic upgrade head` trước deploy.
 
 Kiểm tra nhanh từ PowerShell, không thêm `:8080` vào URL công khai:
 
@@ -89,7 +93,7 @@ Kiểm tra:
 | `maintenance_mode` | `false` |
 | `database.connected` | `true` |
 | `database.current_database` | **`apphealth_l18_import`** |
-| `database.migration` | chứa `20261119_0016` |
+| `database.migration` | chứa `20261208_0017` khi dùng source mới nhất |
 | `database.missing_tables` | `[]` |
 | `media.directory_exists`, `media.writable` | `true` |
 | `ai.key_present` | `true` nếu dùng AI |
